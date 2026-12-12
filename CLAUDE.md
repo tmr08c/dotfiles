@@ -4,23 +4,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Structure
 
-This is a dotfiles repository for managing system configuration files, organized topically. Each technology/tool has its own directory with specific configurations:
+This is a dotfiles repository for managing system configuration files on macOS and Omarchy (Arch Linux), organized topically. Each technology/tool has its own directory with specific configurations:
 
-- `bash/` - Bash shell configuration
+- `arch/` - Linux-only Arch packages and their installer (reads `packages/common` too)
 - `bin/` - Executable scripts (added to PATH)
+- `config.symlink/` - Files linked individually into `~/.config/` (includes `hypr/input.lua`, e.g. Caps Lock as Control)
 - `emacs/` - Doom Emacs configuration
+- `ghostty/` - Ghostty terminal settings shared by macOS and Omarchy
 - `git/` - Git configuration and aliases
 - `homebrew/` - macOS package management
 - `macos/` - macOS-specific settings
+- `omarchy/` - Omarchy-only setup that isn't a package or config file (e.g. default editor)
+- `packages/common` - CLI tools installed on both platforms (read by the Brewfile and `arch/install.sh`)
 - `zsh/` - Zsh shell configuration (primary shell)
 
 ## Key Components
 
 - Files ending in `.symlink` get symlinked to `$HOME` as hidden files
+- Each tracked file under `config.symlink/` is symlinked to the same path under `~/.config/` (not the directory as a whole, since Omarchy and other apps keep their own files there)
+- Omarchy owns several configs (e.g. `~/.config/ghostty/config`, `~/.config/mise/config.toml`) and its migrations edit them in place; share settings by including a file from this repo rather than replacing them
 - Files ending in `.zsh` are automatically loaded into shell environments
 - `path.zsh` files are loaded first to configure PATH
 - `completion.zsh` files are loaded last for shell completions
-- `install.sh` files run when executing `script/install`
+- `install.sh` files run when executing `script/install` (`bin/dot` and `script/bootstrap` both end by running it; `bin/dot` skips the macOS-only steps on Linux)
 
 ## Common Commands
 
@@ -73,15 +79,16 @@ The dotfiles provide an optimized development environment with:
 
 1. **Shell**: Zsh with custom prompt showing git status
 2. **Version Control**: Git with extensive aliases
-3. **Editors**: 
-   - Doom Emacs (primary editor)
-   - Vim/Neovim
+3. **Editors**: Doom Emacs (primary editor, also `$EDITOR` via `emacsclient`); Omarchy's own Neovim config is left untouched on Linux
 4. **Package Management**:
-   - Homebrew for system packages
+   - Homebrew for system packages on macOS
+   - pacman (via `omarchy-pkg-add`) on Omarchy
    - mise for language versions
 5. **Terminal Tools**:
    - fzf for fuzzy finding
-   - exa for enhanced directory listings
+   - eza for enhanced directory listings
+   - tmux, using Omarchy's tmux.conf on both platforms with personal overrides (Ctrl-b prefix, vim-style pane movement) in `config.symlink/tmux/personal.conf`
+   - Ghostty terminal
    - bat for syntax-highlighted file viewing
 
 ## File Organization
