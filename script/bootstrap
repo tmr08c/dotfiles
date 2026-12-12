@@ -169,7 +169,7 @@ install_dotfiles
 # Install dependencies: Homebrew and macOS defaults on a Mac, packages and
 # Omarchy setup on Linux (bin/dot picks the right steps)
 info "installing dependencies"
-if source bin/dot | while read -r data; do info "$data"; done; then
+if DOT_NO_UPDATE=1 source bin/dot | while read -r data; do info "$data"; done; then
   success "dependencies installed"
 else
   fail "error installing dependencies"
