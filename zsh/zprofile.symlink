@@ -13,4 +13,4 @@
 #
 # At the time of writing (2025-02-17) there doesn't appear to be a way to manage
 # this with `defaults` and this is one of the easiest ways to do this.
-~/.dotfiles/macos/remap_capslock.sh
+[[ $OSTYPE == darwin* ]] && ~/.dotfiles/macos/remap_capslock.sh

@@ -1,11 +1,11 @@
-# exa overides for ls
-if $(exa &>/dev/null)
+# eza (the maintained fork of exa) overides for ls
+if (( $+commands[eza] ))
 then
-  alias l="exa"
-  alias ls="exa"
-  alias ll="exa -la"
-  alias la="exa -a"
-  alias tree="exa --tree"
+  alias l="eza"
+  alias ls="eza"
+  alias ll="eza -la"
+  alias la="eza -a"
+  alias tree="eza --tree"
 fi
 
 # `bat` override for `cat`
