@@ -1,0 +1,3 @@
+# Arch packages only for Omarchy machines, installed by arch/install.sh along
+# with the shared packages/common. Omarchy already ships many CLI tools.
+emacs-wayland
