@@ -40,14 +40,17 @@ done
 
 export ZSH=$HOME/.dotfiles
 
-# Set macOS defaults
-echo "›  setting defaults for macOS"
-$ZSH/macos/set-defaults.sh
+if [ "$(uname -s)" = "Darwin" ]; then
+	# Set macOS defaults
+	echo "›  setting defaults for macOS"
+	$ZSH/macos/set-defaults.sh
 
-# Install homebrew
-echo "› installing homebrew"
-$ZSH/homebrew/install.sh 2>&1
+	# Install homebrew
+	echo "› installing homebrew"
+	$ZSH/homebrew/install.sh 2>&1
+fi
 
-# Install software (runs `brew bundle --global` and all install.sh scripts)
+# Install software (runs `brew bundle --global` on macOS and all install.sh
+# scripts, including arch/ and omarchy/ on Linux)
 echo "› $ZSH/script/install"
 $ZSH/script/install

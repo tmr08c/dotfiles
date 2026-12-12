@@ -34,6 +34,9 @@ setup_gitconfig() {
     git_credential='cache'
     if [ "$(uname -s)" == "Darwin" ]; then
       git_credential='osxkeychain'
+    elif command -v gh >/dev/null 2>&1; then
+      # GitHub doesn't accept passwords over https, so reuse `gh auth login`
+      git_credential='!gh auth git-credential'
     fi
 
     user ' - What is your github author name?'
@@ -128,23 +131,48 @@ install_dotfiles() {
   # name to drop extensions
   shopt -s extglob
 
-  for src in $(find -E -H "$DOTFILES_ROOT" -maxdepth 2 -regex '.*\.symlink(.gpg)?' -not -path '*.git*'); do
+  # `-name` (rather than BSD-only `find -E -regex`) works with both macOS and
+  # GNU find. config.symlink is handled by install_config_files.
+  for src in $(find -H "$DOTFILES_ROOT" -maxdepth 2 \( -name '*.symlink' -o -name '*.symlink.gpg' \) -not -path '*.git*' -not -name 'config.symlink'); do
     dst="$HOME/.$(basename "${src%.symlink?(.gpg)}")"
     link_file "$src" "$dst"
   done
+
+  install_config_files
+}
+
+# Link each tracked file in config.symlink/ into ~/.config/ individually,
+# rather than replacing ~/.config itself. Apps (and Omarchy) keep their own
+# files in ~/.config, so only the files tracked here get linked.
+install_config_files() {
+  local config_src="$DOTFILES_ROOT/config.symlink"
+  local config_dst="$HOME/.config"
+
+  # Older setups linked ~/.config to config.symlink as a whole; the files are
+  # already in place there, and linking them again would point them at themselves.
+  if [ "$(cd "$config_dst" 2>/dev/null && pwd -P)" == "$config_src" ]; then
+    info "$config_dst already links to $config_src; skipping per-file config links"
+    return
+  fi
+
+  local src dst
+  while IFS= read -r src; do
+    dst="$config_dst/${src#config.symlink/}"
+    mkdir -p "$(dirname "$dst")"
+    link_file "$DOTFILES_ROOT/$src" "$dst"
+  done < <(git -C "$DOTFILES_ROOT" ls-files config.symlink | grep -v '\.gitignore$')
 }
 
 setup_gitconfig
 install_dotfiles
 
-# If we're on a Mac, let's install and setup homebrew.
-if [ "$(uname -s)" == "Darwin" ]; then
-  info "installing dependencies"
-  if source bin/dot | while read -r data; do info "$data"; done; then
-    success "dependencies installed"
-  else
-    fail "error installing dependencies"
-  fi
+# Install dependencies: Homebrew and macOS defaults on a Mac, packages and
+# Omarchy setup on Linux (bin/dot picks the right steps)
+info "installing dependencies"
+if source bin/dot | while read -r data; do info "$data"; done; then
+  success "dependencies installed"
+else
+  fail "error installing dependencies"
 fi
 
 echo ''
