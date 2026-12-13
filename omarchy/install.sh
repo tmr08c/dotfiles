@@ -16,3 +16,11 @@ if command -v emacs >/dev/null 2>&1 && [ "$(omarchy-default-editor)" != "emacs" 
   echo "› omarchy default editor emacs"
   omarchy-default-editor emacs
 fi
+
+# Put ~/.dotfiles/bin first on PATH for bash, which Omarchy uses until zsh owns
+# the PATH (zsh/path.zsh). It has to come before /usr/bin: Graphviz installs
+# its own `dot` there. Remove this once zsh is the shell.
+bashrc="$HOME/.bashrc"
+if [ -f "$bashrc" ] && ! grep -qF '.dotfiles/bin' "$bashrc"; then
+  printf '\n# Dotfiles scripts (bin/dot, etc.). First, so `dot` is not Graphviz'"'"'s /usr/bin/dot.\nexport PATH="$HOME/.dotfiles/bin:$PATH"\n' >>"$bashrc"
+fi
