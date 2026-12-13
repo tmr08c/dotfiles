@@ -14,7 +14,7 @@ This is a dotfiles repository for managing system configuration files on macOS a
 - `git/` - Git configuration and aliases
 - `homebrew/` - macOS package management
 - `macos/` - macOS-specific settings
-- `omarchy/` - Omarchy-only setup that isn't a package or config file (e.g. default editor)
+- `omarchy/` - Omarchy-only setup that isn't a package or config file (e.g. default editor, and shell plugins pinned in `omarchy/plugins`)
 - `packages/common` - CLI tools installed on both platforms (read by the Brewfile and `arch/install.sh`)
 - `zsh/` - Zsh shell configuration (primary shell)
 

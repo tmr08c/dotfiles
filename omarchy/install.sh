@@ -24,3 +24,6 @@ source_line='source "$HOME/.dotfiles/omarchy/bashrc.sh"'
 if [ -f "$bashrc" ] && ! grep -qF "$source_line" "$bashrc"; then
   printf '\n# Dotfiles: PATH and editor (see ~/.dotfiles/omarchy/bashrc.sh)\n%s\n' "$source_line" >>"$bashrc"
 fi
+
+# Shell plugins, pinned to reviewed commits (see omarchy/plugins)
+"$(dirname "$0")/plugins.sh"
