@@ -13,4 +13,6 @@ if [ "$(uname -s)" == "Darwin" ]; then
 fi
 
 # find the installers and run them iteratively
-find . -name install.sh | while read installer; do sh -c "${installer}"; done
+# Read the list from a process substitution, not a pipe, so installers keep the
+# terminal as stdin and can prompt (pacman, sudo, omarchy update)
+while read -r installer; do sh -c "${installer}"; done < <(find . -name install.sh)
