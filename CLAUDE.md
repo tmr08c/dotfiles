@@ -27,6 +27,7 @@ This is a dotfiles repository for managing system configuration files on macOS a
 - `path.zsh` files are loaded first to configure PATH
 - `completion.zsh` files are loaded last for shell completions
 - `install.sh` files run when executing `script/install` (`bin/dot` and `script/bootstrap` both end by running it; `bin/dot` skips the macOS-only steps on Linux)
+- `script/link` links the `*.symlink` and `config.symlink/` files: `bin/dot` runs it to link new files and warn about conflicts, and `script/bootstrap` runs it with `--interactive` to resolve them
 
 ## Common Commands
 

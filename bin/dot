@@ -56,6 +56,17 @@ elif [ -z "$DOT_NO_UPDATE" ] && command -v omarchy-update >/dev/null 2>&1; then
 	omarchy-update
 fi
 
+# Link any dotfiles that aren't linked yet (e.g. files added by a pull);
+# existing files are left alone, and script/bootstrap resolves conflicts.
+# gitconfig.local.symlink is made by bootstrap, so its absence means this
+# machine hasn't been set up yet; that's bootstrap's job, not dot's.
+if [ -f "$ZSH/git/gitconfig.local.symlink" ]; then
+	echo "› $ZSH/script/link"
+	$ZSH/script/link
+else
+	echo "› skipping script/link: run script/bootstrap first to link the dotfiles"
+fi
+
 # Install software (runs `brew bundle --global` on macOS and all install.sh
 # scripts, including arch/ and omarchy/ on Linux)
 echo "› $ZSH/script/install"
