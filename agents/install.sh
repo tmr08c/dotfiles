@@ -21,4 +21,12 @@ if [ ! -d "$dir/.git" ]; then
   fi
 fi
 
+git -C "$dir" pull -q --ff-only || echo "  agent skills not updated: check $dir"
+
 "$dir/install.sh"
+
+highlight="$dir/skills/verify-flow/highlight"
+if [ -f "$highlight/package-lock.json" ]; then
+  npm ci --prefix "$highlight" --no-audit --no-fund --loglevel=error ||
+    echo "  skipped verify-flow highlighting: npm ci failed in $highlight"
+fi
