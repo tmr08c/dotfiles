@@ -39,17 +39,16 @@ link_file() {
 
   if [ -f "$dst" -o -d "$dst" -o -L "$dst" ]; then
 
+    # Already linked, whatever "all" answer was given earlier
+    if [ -L "$dst" ] && [ "$(readlink "$dst")" == "$src" ]; then
+      $interactive || return 0
+      success "skipped $src"
+      return 0
+    fi
+
     if [ "$overwrite_all" == "false" ] && [ "$backup_all" == "false" ] && [ "$skip_all" == "false" ]; then
 
-      local currentSrc="$(readlink $dst)"
-
-      if [ "$currentSrc" == "$src" ]; then
-
-        # Already linked
-        $interactive || return 0
-        skip=true
-
-      elif ! $interactive; then
+      if ! $interactive; then
 
         warn "$dst exists and isn't linked to $src; run script/bootstrap to choose what to do"
         return 0
