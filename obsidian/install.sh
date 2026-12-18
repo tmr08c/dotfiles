@@ -18,6 +18,11 @@
 
 set -e
 
+# iCloud-based; macOS only
+if [ "$(uname)" != "Darwin" ]; then
+  exit 0
+fi
+
 ICLOUD_CONTAINER="$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents"
 SYMLINK_PATH="$HOME/Documents/obsidian"
 REMOTE_URL="git@github.com:tmr08c/obsidian-vaults.git"

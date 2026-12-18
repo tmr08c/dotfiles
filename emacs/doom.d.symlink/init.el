@@ -111,6 +111,7 @@
 
        :os
        (:if (featurep :system 'macos) macos)  ; improve compatibility with macOS
+       (:if (file-directory-p "/usr/share/omarchy") omarchy) ; private: follow Omarchy's light/dark theme
        ;;tty               ; improve the terminal Emacs experience
 
        :lang

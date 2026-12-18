@@ -49,8 +49,14 @@ They all accept either a font-spec, font string ("Input Mono-12"), or xlfd
 font string. You generally only need these two:
 
 #+begin_src elisp
-(setq doom-font (font-spec :family "JetBrains Mono" :size 13 :height 1.0)
-      doom-variable-pitch-font (font-spec :family "ETBembo" :style "RomanOSF" :height 1.3))
+(setq doom-font (font-spec :family "JetBrainsMono Nerd Font" :size 13 :height 1.0))
+#+end_src
+
+ETBembo is only installed on the Mac (the =font-et-book= cask in the Brewfile). Doom aborts frame setup when a configured font is missing, so only use it there.
+
+#+begin_src elisp
+(when (featurep :system 'macos)
+  (setq doom-variable-pitch-font (font-spec :family "ETBembo" :style "RomanOSF" :height 1.3)))
 #+end_src
 
 *** Performance
@@ -71,6 +77,13 @@ Set default theme
 ;; available. You can either set `doom-theme' or manually load a theme with the
 ;; `load-theme' function. This is the default:
 (setq doom-theme 'doom-one)
+#+end_src
+
+On Omarchy, start in the theme matching Omarchy's light/dark mode instead. The private =:os omarchy= module (=modules/os/omarchy=) also switches live when the Omarchy theme changes.
+
+#+begin_src elisp
+(when (modulep! :os omarchy)
+  (setq doom-theme (+omarchy-theme)))
 #+end_src
 
 Leverage [[https://github.com/d12frosted/homebrew-emacs-plus#system-appearance-change][hook]] provided by =emacs-plus= for macOS's light/dark mode theme change.
@@ -238,11 +251,14 @@ Configure org roam dailies to use our own template for daily files.
 
 #+begin_src elisp
 (require 'f)
-(setq org-roam-dailies-capture-templates
-      (let ((daily-template (f-read-text (expand-file-name  "daily.org" tr/org-templates-directory)))
-            (daily-file "%<%Y-%m-%d>.org"))
-        `(("d" "default" entry ""
-           :target (file+head+olp ,daily-file ,daily-template ("Grateful or Excited About"))))))
+;; Skip when the org files aren't synced to this machine, so startup doesn't fail
+(let ((template-file (expand-file-name "daily.org" tr/org-templates-directory)))
+  (when (file-exists-p template-file)
+    (setq org-roam-dailies-capture-templates
+          (let ((daily-template (f-read-text template-file))
+                (daily-file "%<%Y-%m-%d>.org"))
+            `(("d" "default" entry ""
+               :target (file+head+olp ,daily-file ,daily-template ("Grateful or Excited About"))))))))
 #+end_src
 **** Capturing
 ***** From elfeed

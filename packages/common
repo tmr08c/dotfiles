@@ -1,0 +1,32 @@
+# Command-line tools installed on both macOS and Omarchy.
+#
+# Read by homebrew/Brewfile.symlink (first column, the Homebrew name) and by
+# arch/install.sh (second column when the Arch package name differs).
+# Platform-only packages stay in the Brewfile or arch/packages.
+#
+# homebrew        arch
+bat
+cloc
+cmake
+direnv
+eza
+fd
+ffmpeg
+fzf
+git
+gnupg
+htop
+imagemagick
+isync
+jq
+mise
+pandoc            pandoc-cli
+ripgrep
+rsync
+shellcheck
+shfmt
+tldr
+tmux
+uv
+wget
+yamllint

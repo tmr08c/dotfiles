@@ -6,9 +6,13 @@ set -e
 
 cd "$(dirname $0)"/..
 
-# Run Homebrew through the Brewfile
-echo "› brew bundle"
-brew bundle --global
+# Run Homebrew through the Brewfile (macOS); arch/install.sh covers Linux
+if [ "$(uname -s)" == "Darwin" ]; then
+  echo "› brew bundle"
+  brew bundle --global
+fi
 
 # find the installers and run them iteratively
-find . -name install.sh | while read installer; do sh -c "${installer}"; done
+# Read the list from a process substitution, not a pipe, so installers keep the
+# terminal as stdin and can prompt (pacman, sudo, omarchy update)
+while read -r installer; do sh -c "${installer}"; done < <(find . -name install.sh)

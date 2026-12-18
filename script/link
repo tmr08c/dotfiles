@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+#
+# Link the dotfiles into $HOME and ~/.config:
+#
+#   script/link               link what isn't linked yet; warn about anything
+#                             in the way (bin/dot uses this)
+#   script/link --interactive ask what to do about each file in the way, to
+#                             skip, overwrite or back it up (script/bootstrap)
+
+cd "$(dirname "$0")/.."
+DOTFILES_ROOT=$(pwd -P)
+
+set -e
+
+interactive=false
+[ "$1" == "--interactive" ] && interactive=true
+
+info() {
+  printf "\r  [ \033[00;34m..\033[0m ] $1\n"
+}
+
+user() {
+  printf "\r  [ \033[0;33m??\033[0m ] $1\n"
+}
+
+success() {
+  printf "\r\033[2K  [ \033[00;32mOK\033[0m ] $1\n"
+}
+
+warn() {
+  printf "\r\033[2K  [\033[0;33mWARN\033[0m] $1\n"
+}
+
+link_file() {
+  local src=$1 dst=$2
+
+  local overwrite= backup= skip=
+  local action=
+
+  if [ -f "$dst" -o -d "$dst" -o -L "$dst" ]; then
+
+    if [ "$overwrite_all" == "false" ] && [ "$backup_all" == "false" ] && [ "$skip_all" == "false" ]; then
+
+      local currentSrc="$(readlink $dst)"
+
+      if [ "$currentSrc" == "$src" ]; then
+
+        # Already linked
+        $interactive || return 0
+        skip=true
+
+      elif ! $interactive; then
+
+        warn "$dst exists and isn't linked to $src; run script/bootstrap to choose what to do"
+        return 0
+
+      else
+
+        user "File already exists: $dst ($(basename "$src")), what do you want to do?\n\
+        [s]kip, [S]kip all, [o]verwrite, [O]verwrite all, [b]ackup, [B]ackup all?"
+        read -n 1 action
+
+        case "$action" in
+          o)
+            overwrite=true
+            ;;
+          O)
+            overwrite_all=true
+            ;;
+          b)
+            backup=true
+            ;;
+          B)
+            backup_all=true
+            ;;
+          s)
+            skip=true
+            ;;
+          S)
+            skip_all=true
+            ;;
+          *) ;;
+        esac
+
+      fi
+
+    fi
+
+    overwrite=${overwrite:-$overwrite_all}
+    backup=${backup:-$backup_all}
+    skip=${skip:-$skip_all}
+
+    if [ "$overwrite" == "true" ]; then
+      rm -rf "$dst"
+      success "removed $dst"
+    fi
+
+    if [ "$backup" == "true" ]; then
+      mv "$dst" "${dst}.backup"
+      success "moved $dst to ${dst}.backup"
+    fi
+
+    if [ "$skip" == "true" ]; then
+      success "skipped $src"
+    fi
+  fi
+
+  if [ "$skip" != "true" ]; then # "false" or empty
+    ln -s "$1" "$2"
+    success "linked $1 to $2"
+  fi
+}
+
+install_dotfiles() {
+  info 'installing dotfiles'
+
+  local overwrite_all=false backup_all=false skip_all=false
+  # enable extended glob for more advanced pattern matching when expanding file
+  # name to drop extensions
+  shopt -s extglob
+
+  # `-name` (rather than BSD-only `find -E -regex`) works with both macOS and
+  # GNU find. config.symlink is handled by install_config_files.
+  for src in $(find -H "$DOTFILES_ROOT" -maxdepth 2 \( -name '*.symlink' -o -name '*.symlink.gpg' \) -not -path '*.git*' -not -name 'config.symlink'); do
+    dst="$HOME/.$(basename "${src%.symlink?(.gpg)}")"
+    link_file "$src" "$dst"
+  done
+
+  install_config_files
+}
+
+# Link each tracked file in config.symlink/ into ~/.config/ individually,
+# rather than replacing ~/.config itself. Apps (and Omarchy) keep their own
+# files in ~/.config, so only the files tracked here get linked.
+install_config_files() {
+  local config_src="$DOTFILES_ROOT/config.symlink"
+  local config_dst="$HOME/.config"
+
+  # Older setups linked ~/.config to config.symlink as a whole; the files are
+  # already in place there, and linking them again would point them at themselves.
+  if [ "$(cd "$config_dst" 2>/dev/null && pwd -P)" == "$config_src" ]; then
+    info "$config_dst already links to $config_src; skipping per-file config links"
+    return
+  fi
+
+  local src dst
+  # The list comes in on fd 3 so the prompt in link_file reads the keyboard
+  while IFS= read -r src <&3; do
+    dst="$config_dst/${src#config.symlink/}"
+    mkdir -p "$(dirname "$dst")"
+    link_file "$DOTFILES_ROOT/$src" "$dst"
+  done 3< <(git -C "$DOTFILES_ROOT" ls-files config.symlink | grep -v '\.gitignore\$')
+}
+
+install_dotfiles

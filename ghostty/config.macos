@@ -1,0 +1,14 @@
+# macOS Ghostty config. ghostty/install.sh links it to
+# ~/Library/Application Support/com.mitchellh.ghostty/config
+config-file = ~/.dotfiles/ghostty/shared.conf
+
+# Follow the system appearance. lupine is exported from Omarchy by
+# ghostty/export-omarchy-theme.sh into config.symlink/ghostty/themes/.
+theme = light:lupine,dark:Catppuccin Mocha
+
+font-size = 14
+window-padding-x = 14
+window-padding-y = 14
+
+# Send Option as Alt so tmux's M- bindings (Omarchy's tmux.conf) work
+macos-option-as-alt = true

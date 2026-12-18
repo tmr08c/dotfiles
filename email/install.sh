@@ -9,8 +9,13 @@
 echo "Running mail install"
 
 if test ! $(which mbsync) && test ! $(which mu); then
-    echo "'mu' and 'mbsync' are not installed. Syncing with Brewfile."
-    brew bundle --global
+    if test "$(uname)" = "Darwin"; then
+        echo "'mu' and 'mbsync' are not installed. Syncing with Brewfile."
+        brew bundle --global
+    else
+        echo "'mu' and 'mbsync' are not installed (isync and mu packages); skipping mail setup."
+        exit 0
+    fi
 fi
 
 echo "    Running mbsync…"

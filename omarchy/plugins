@@ -1,0 +1,10 @@
+# Omarchy shell plugins installed by omarchy/plugins.sh, one per line:
+#
+#   <id> <git url> <full commit hash>
+#
+# Plugins run unsandboxed inside the shell, so each is pinned to a commit that
+# has been reviewed. To upgrade one, read the changes, run
+# `omarchy plugin update <id>`, then put the new HEAD here:
+#
+#   git -C ~/.config/omarchy/plugins/<id> rev-parse HEAD
+acrogenesis.theme-scheduler https://github.com/acrogenesis/omarchy-theme-scheduler.git 54c2f0a83b9da6b1a81abb80a06728dc6b2e8003

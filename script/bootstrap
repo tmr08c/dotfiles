@@ -34,6 +34,9 @@ setup_gitconfig() {
     git_credential='cache'
     if [ "$(uname -s)" == "Darwin" ]; then
       git_credential='osxkeychain'
+    elif command -v gh >/dev/null 2>&1; then
+      # GitHub doesn't accept passwords over https, so reuse `gh auth login`
+      git_credential='!gh auth git-credential'
     fi
 
     user ' - What is your github author name?'
@@ -47,104 +50,18 @@ setup_gitconfig() {
   fi
 }
 
-link_file() {
-  local src=$1 dst=$2
-
-  local overwrite= backup= skip=
-  local action=
-
-  if [ -f "$dst" -o -d "$dst" -o -L "$dst" ]; then
-
-    if [ "$overwrite_all" == "false" ] && [ "$backup_all" == "false" ] && [ "$skip_all" == "false" ]; then
-
-      local currentSrc="$(readlink $dst)"
-
-      if [ "$currentSrc" == "$src" ]; then
-
-        skip=true
-
-      else
-
-        user "File already exists: $dst ($(basename "$src")), what do you want to do?\n\
-        [s]kip, [S]kip all, [o]verwrite, [O]verwrite all, [b]ackup, [B]ackup all?"
-        read -n 1 action
-
-        case "$action" in
-          o)
-            overwrite=true
-            ;;
-          O)
-            overwrite_all=true
-            ;;
-          b)
-            backup=true
-            ;;
-          B)
-            backup_all=true
-            ;;
-          s)
-            skip=true
-            ;;
-          S)
-            skip_all=true
-            ;;
-          *) ;;
-        esac
-
-      fi
-
-    fi
-
-    overwrite=${overwrite:-$overwrite_all}
-    backup=${backup:-$backup_all}
-    skip=${skip:-$skip_all}
-
-    if [ "$overwrite" == "true" ]; then
-      rm -rf "$dst"
-      success "removed $dst"
-    fi
-
-    if [ "$backup" == "true" ]; then
-      mv "$dst" "${dst}.backup"
-      success "moved $dst to ${dst}.backup"
-    fi
-
-    if [ "$skip" == "true" ]; then
-      success "skipped $src"
-    fi
-  fi
-
-  if [ "$skip" != "true" ]; then # "false" or empty
-    ln -s "$1" "$2"
-    success "linked $1 to $2"
-  fi
-}
-
-install_dotfiles() {
-  info 'installing dotfiles'
-
-  local overwrite_all=false backup_all=false skip_all=false
-  # enable extended glob for more advanced pattern matching when expanding file
-  # name to drop extensions
-  shopt -s extglob
-
-  for src in $(find -E -H "$DOTFILES_ROOT" -maxdepth 2 -regex '.*\.symlink(.gpg)?' -not -path '*.git*'); do
-    dst="$HOME/.$(basename "${src%.symlink?(.gpg)}")"
-    link_file "$src" "$dst"
-  done
-}
-
 setup_gitconfig
-install_dotfiles
 
-# If we're on a Mac, let's install and setup homebrew.
-if [ "$(uname -s)" == "Darwin" ]; then
-  info "installing dependencies"
-  if source bin/dot | while read -r data; do info "$data"; done; then
-    success "dependencies installed"
-  else
-    fail "error installing dependencies"
-  fi
+info 'linking dotfiles'
+script/link --interactive
+
+# Install dependencies: Homebrew and macOS defaults on a Mac, packages and
+# Omarchy setup on Linux (bin/dot picks the right steps)
+info "installing dependencies"
+if DOT_NO_UPDATE=1 source bin/dot | while read -r data; do info "$data"; done; then
+  success "dependencies installed"
+else
+  fail "error installing dependencies"
 fi
 
 echo ''

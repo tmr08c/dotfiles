@@ -1,8 +1,6 @@
 # Local/private config goes in the include
 [include]
         path = ~/.gitconfig.local
-[hub]
-        protocol = https
 [alias]
         co = checkout
         promote = !$ZSH/bin/git-promote
@@ -30,14 +28,29 @@
         autocorrect = 1
 [push]
 	default = current
-[credential]
-	helper = osxkeychain
+	autoSetupRemote = true   # Automatically set upstream branch on push
+# The default credential helper (osxkeychain on macOS) is per-machine, so it
+# lives in ~/.gitconfig.local (see gitconfig.local.symlink.example)
 [commit]
 	verbose = true
 [pull]
 	rebase = false
 [init]
 	defaultBranch = main
+# Defaults below are adopted from Omarchy's ~/.config/git/config
+[diff]
+	algorithm = histogram    # Clearer diffs on moved/edited lines
+	colorMoved = plain       # Highlight moved blocks in diffs
+	mnemonicPrefix = true    # More intuitive refs in diff output
+[column]
+	ui = auto                # Output in columns when possible
+[branch]
+	sort = -committerdate    # Sort branches by most recent commit first
+[tag]
+	sort = -version:refname  # Sort version numbers as you would expect
+[rerere]
+	enabled = true           # Record and reuse conflict resolutions
+	autoupdate = true        # Apply stored conflict resolutions automatically
 [github]
 	user = tmr08c
 [credential "https://github.com"]

@@ -13,6 +13,14 @@
 EMACS_DIR="$HOME/.config/emacs"
 DOOM_VERSION=$(cat "$(dirname "$0")/doom-version")
 
+# Something else owns ~/.config/emacs (e.g. Omarchy's `omarchy install editor
+# emacs` writes a plain init.el there); move it aside so Doom can be cloned
+if [ -d "$EMACS_DIR" ] && [ ! -x "$EMACS_DIR/bin/doom" ]; then
+  backup="$EMACS_DIR.bak.$(date +%Y%m%d%H%M%S)"
+  echo "$EMACS_DIR is not a Doom checkout; moving it to $backup"
+  mv "$EMACS_DIR" "$backup"
+fi
+
 if [ ! -d "$EMACS_DIR" ]; then
   git clone https://github.com/doomemacs/core "$EMACS_DIR"
   git -C "$EMACS_DIR" checkout --quiet "$DOOM_VERSION"
