@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/troy/.docker/bin"
+# End of Docker Desktop section.
+
 # Set PATH, MANPATH, etc., for Homebrew.  This is only necessary for Macs using
 # Apple Silicon, but, since I work on both architectures, I need to check the
 # path first.
