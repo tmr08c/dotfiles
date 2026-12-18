@@ -6,6 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a dotfiles repository for managing system configuration files on macOS and Omarchy (Arch Linux), organized topically. Each technology/tool has its own directory with specific configurations:
 
+- `agents/` - Clones the private `tmr08c/agents` repo to `~/.agents` and links its skills
 - `arch/` - Linux-only Arch packages and their installer (reads `packages/common` too)
 - `bin/` - Executable scripts (added to PATH)
 - `config.symlink/` - Files linked individually into `~/.config/` (includes `hypr/input.lua`, e.g. Caps Lock as Control)
