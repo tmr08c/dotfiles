@@ -27,3 +27,10 @@ fi
 
 # Shell plugins, pinned to reviewed commits (see omarchy/plugins)
 "$(dirname "$0")/plugins.sh"
+
+# Start Tailscale's daemon (installed from arch/packages). Signing in stays
+# manual: `sudo tailscale up --operator=$USER` the first time.
+if command -v tailscale >/dev/null 2>&1 && ! systemctl is-enabled --quiet tailscaled; then
+  echo "› enabling tailscaled"
+  sudo systemctl enable --now tailscaled
+fi
