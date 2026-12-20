@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Convert an elfeed-org file to OPML.
+
+Usage: elfeed-org-to-opml [-o OUT] [--skip-tag TAG]... [INPUT]
+
+INPUT defaults to ~/Documents/org/elfeed.org, OUT to ~/Documents/org/elfeed.opml
+('-' writes to stdout). Headlines containing a URL become feeds; other
+headlines become nested folders. Each feed gets a `category` attribute with
+its own tags plus the tags inherited from its parent headlines. Feeds and
+folders tagged with a --skip-tag (default: archive) are left out.
+"""
+import argparse
+import os
+import re
+import sys
+from urllib.parse import urlparse
+from xml.sax.saxutils import quoteattr
+
+TAG_RE = re.compile(r"\s+:([\w@#%:-]+):\s*$")
+LINK_RE = re.compile(r"\[\[(https?://[^\]]+)\](?:\[([^\]]*)\])?\]")
+HEADLINE_RE = re.compile(r"^(\*+)\s+(.*?)\s*$")
+
+
+def parse(path, skip_tags):
+    root = {"level": 0, "children": [], "tags": []}
+    stack = [root]
+    skipped = 0
+    with open(path) as f:
+        for line in f:
+            m = HEADLINE_RE.match(line)
+            if not m:
+                continue
+            level, text = len(m.group(1)), m.group(2)
+            tm = TAG_RE.search(text)
+            own = [t for t in tm.group(1).split(":") if t] if tm else []
+            text = TAG_RE.sub("", text)
+            while stack[-1]["level"] >= level:
+                stack.pop()
+            parent = stack[-1]
+            tags = parent["tags"] + [t for t in own if t not in parent["tags"]]
+            if parent.get("skip") or skip_tags & set(tags):
+                node_skip = True
+            else:
+                node_skip = False
+            lm = LINK_RE.search(text)
+            if lm or re.match(r"^https?://", text):
+                if node_skip:
+                    skipped += 1
+                    continue
+                url = lm.group(1) if lm else text
+                title = (lm.group(2) if lm and lm.group(2) else None) or urlparse(url).netloc
+                parent["children"].append(
+                    {"feed": True, "title": title, "url": url, "tags": tags}
+                )
+            else:
+                node = {"level": level, "title": text, "children": [],
+                        "tags": tags, "skip": node_skip}
+                if not node_skip:
+                    parent["children"].append(node)
+                stack.append(node)
+    return root, skipped
+
+
+def render(nodes, depth, out):
+    pad = "  " * depth
+    for n in nodes:
+        title = quoteattr(n["title"])
+        if n.get("feed"):
+            cat = f" category={quoteattr(','.join(n['tags']))}" if n["tags"] else ""
+            out.append(f'{pad}<outline type="rss" text={title} title={title} '
+                       f'xmlUrl={quoteattr(n["url"])}{cat}/>')
+        elif n["children"]:
+            out.append(f"{pad}<outline text={title} title={title}>")
+            render(n["children"], depth + 1, out)
+            out.append(f"{pad}</outline>")
+
+
+def count(nodes):
+    return sum(1 if n.get("feed") else count(n["children"]) for n in nodes)
+
+
+def main():
+    docs = os.path.expanduser("~/Documents/org")
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("input", nargs="?", default=f"{docs}/elfeed.org")
+    ap.add_argument("-o", "--output", default=f"{docs}/elfeed.opml")
+    ap.add_argument("--skip-tag", action="append", dest="skip",
+                    help="omit feeds/folders with this tag (repeatable; default: archive)")
+    args = ap.parse_args()
+    skip = set(args.skip or ["archive"])
+
+    root, skipped = parse(os.path.expanduser(args.input), skip)
+    # elfeed-org files have a single top-level heading ("root") wrapping everything
+    top = root["children"]
+    if len(top) == 1 and not top[0].get("feed"):
+        top = top[0]["children"]
+
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<opml version="1.0">',
+           "  <head><title>elfeed subscriptions</title></head>", "  <body>"]
+    render(top, 2, out)
+    out += ["  </body>", "</opml>"]
+    text = "\n".join(out) + "\n"
+
+    if args.output == "-":
+        sys.stdout.write(text)
+    else:
+        with open(os.path.expanduser(args.output), "w") as f:
+            f.write(text)
+    print(f"{count(top)} feeds written, {skipped} skipped "
+          f"(tags: {', '.join(sorted(skip))})", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
