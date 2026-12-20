@@ -13,6 +13,7 @@ if [ "$(uname -s)" == "Darwin" ]; then
 fi
 
 # find the installers and run them iteratively
-# Read the list from a process substitution, not a pipe, so installers keep the
-# terminal as stdin and can prompt (pacman, sudo, omarchy update)
-while read -r installer; do sh -c "${installer}"; done < <(find . -name install.sh)
+# Read the list on fd 3, not stdin: installers keep the terminal as stdin and
+# can prompt (pacman, sudo, omarchy update), and one that reads stdin (e.g.
+# `emacs --batch` in emacs/install.sh) can't swallow the rest of the list
+while read -r installer <&3; do sh -c "${installer}"; done 3< <(find . -name install.sh)
